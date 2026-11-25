@@ -1,32 +1,33 @@
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) · [简体中文](README.zh-CN.md)
 
-# AWS Lightsail VPS 实践记录
+# AWS Lightsail VPS 实践指南
 
-按实际顺序记录的一次轻量东京 VPS 搭建实践，使用 Ubuntu、SSH 和 sing-box。内容包括配置次序、验证习惯和交给本地 AI 编程助手的分阶段提示词；这是文档项目，不是可安装应用，也不是自动化开通框架。
+**从创建 Linux 实例，到能独立检查服务、定位故障。**
 
-## 记录中的方案
+面向第一次使用 Lightsail 的读者。按顺序了解云防火墙、SSH 密钥、systemd、流量监控，以及怎样在执行前审查 AI Agent 给出的变更计划。
 
-- AWS Lightsail 实例与静态 IPv4，并区分云端防火墙和本机防火墙。
-- Ubuntu 24.04 LTS，以及 Windows 密钥认证和 SSH 别名。
-- sing-box：VLESS over TCP、Reality、XTLS Vision，TCP 443，由 systemd 管理。
-- UFW 仅放行记录中的 SSH 和服务端口。
-- Shadowrocket、FlClash／Mihomo 配置示例，以及本地 vnStat 流量记录。
+## 阅读路线
 
-原方案没有管理面板、Docker 或额外 Web 管理端口。这是一次个人轻量部署的取舍，不是通用安全保证、延迟基准或适合所有负载的建议。历史价格、流量额度和软件行为在复用前需要重新核实。
+| 步骤 | 学到什么 |
+| --- | --- |
+| [01 · Lightsail 与静态 IP](docs/01-lightsail.md) | 选择实例，理解云防火墙。 |
+| [02 · Windows SSH](docs/02-ssh.md) | 核验主机密钥，配置密钥认证。 |
+| [03 · AI 辅助运维](docs/03-ai-server-setup.md) | 把操作拆成检查、变更和回退。 |
+| [04 · 历史服务配置](docs/04-sing-box-reality.md) · [客户端记录](docs/05-client-config.md) | 理解记录中的服务和客户端方案。 |
+| [05 · 流量统计](docs/06-traffic.md) · [维护与故障排查](docs/maintenance.md) | 看懂网络计数并排查异常。 |
 
-## 阅读顺序
+## 网络与服务
 
-详细教程目前为中文：
-
-1. [Lightsail 实例与静态 IP](docs/01-lightsail.md)
-2. [Windows SSH 密钥与别名](docs/02-ssh.md)
-3. [分阶段 AI 辅助配置](docs/03-ai-server-setup.md)
-4. [sing-box／VLESS Reality](docs/04-sing-box-reality.md)
-5. [客户端配置](docs/05-client-config.md)
-6. [vnStat 流量记录](docs/06-traffic.md)
-7. [原始分阶段提示词](docs/ai-prompts.md)
-
-这里的实践价值在于从连通、服务配置到明确检查的逐步推进，而不是一个一次性改动全部配置的脚本。每条命令都应结合上下文审阅，阅读仓库不等于授权助手对服务器执行提示词。
+```mermaid
+flowchart TD
+  C[Authorized client] --> F[Lightsail instance firewall]
+  F --> U[Ubuntu host firewall]
+  U --> S[SSH for administration]
+  U --> V[Application service]
+  V --> D[systemd status and logs]
+  F --> M[Lightsail network metrics]
+  U --> L[Host traffic counters]
+```
 
 ## 范围与复用
 
@@ -37,3 +38,5 @@
 ## 署名与许可
 
 本仓库记录 pasariga 的个人实践与 AI 辅助工作流，相关平台和工具仍属于各自作者。当前没有仓库级许可证文件，本 README 不新增许可，也不替代上游软件条款。
+
+如果发现步骤和实际界面不符，欢迎[提 Issue](https://github.com/pasariga/aws-lightsail-vps-guide/issues/new)。如果这份指南帮你跑通了流程，欢迎 Star。
